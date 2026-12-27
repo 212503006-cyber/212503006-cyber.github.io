@@ -296,15 +296,6 @@
         try { playingVideo.currentTime = 0; } catch {}
         playingVideo.play().catch(showControls);
     }
-    // Warm the relevant clip before the click, including on touch devices.
-    for (const eventName of ['pointerover', 'pointerdown', 'focusin']) {
-        page.addEventListener(eventName, event => {
-            if (dialog.open) return;
-            const object = event.target.closest('button.scroll-object.is-ready');
-            const url = object && experienceMedia[object.querySelector('img').alt]?.video;
-            if (url) prepareVideo(url);
-        });
-    }
     // Cache first-frame images ahead of time without starting any video.
     for (const media of Object.values(experienceMedia)) {
         const stem = media.video.split('/').pop().replace(/\.mp4$/i, '');
