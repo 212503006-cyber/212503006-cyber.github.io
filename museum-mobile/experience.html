@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>物语长征——不灭的信仰</title>
-    <link rel="preload" as="image" href="images/background.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/background.webp?v=compact30" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="./HuiwenMincho.woff2" crossorigin>
     <style>
         @font-face {
@@ -30,7 +30,7 @@
 
         .background-image {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('images/background.webp');
+            background-image: url('images/background.webp?v=compact30');
             background-size: cover; background-position: center; z-index: 1;
         }
 
@@ -305,7 +305,7 @@
         .loading-screen {
             position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
             align-items: center; justify-content: center;
-            background: #d89b52 url("images/loading-bg.webp") center / cover no-repeat;
+            background: #d89b52 url("images/loading-bg.webp?v=compact30") center / cover no-repeat;
             color: #4c2e19; opacity: 0; visibility: hidden;
             pointer-events: none; transition: opacity .65s ease, visibility 0s linear .65s;
         }
@@ -603,7 +603,7 @@
 </style>
 </head>
 <body>
-    <audio id="journeyOpeningMusic" src="./media/opening-theme-2.mp3" autoplay loop playsinline preload="auto" hidden></audio>
+    <audio id="journeyOpeningMusic" src="./media/opening-theme-2.mp3" loop playsinline preload="none" hidden></audio>
     <script src="./journey-music-clean.js?v=original16"></script>
     <div class="page-container">
         <!-- 第一页：标题页 -->
@@ -668,11 +668,10 @@
                 </div>
             </div>
             <div class="video-scene" id="videoScene" aria-hidden="true">
-                <video id="walkVideo" preload="metadata" playsinline muted>
-                    <source src="media/走进.mp4" type="video/mp4">
+                <video id="walkVideo" data-src="media/走进.mp4" preload="none" playsinline muted>
                 </video>
                 <img id="arrivalPhoto" data-src="media/视频结束展厅.webp" alt="长征博物馆展厅">
-                <img id="litShowcase" data-src="images/showcase-lit.webp" alt="展柜点亮后的展厅">
+                <img id="litShowcase" data-src="images/showcase-lit.webp?v=compact30" alt="展柜点亮后的展厅">
                 <div class="arrival-drop-zone" id="arrivalDropZone" aria-hidden="true"></div>
                 <div id="showcasePulse" aria-hidden="true"></div>
                 <button id="showcaseHotspot" type="button" aria-label="点击进入下一展区" onclick="enterLoadingPage()"></button>
@@ -709,7 +708,7 @@
                 <div class="panorama-page" id="panoramaPage" role="region" tabindex="0" aria-label="长征主题长卷，可左右拖动或使用方向键浏览" aria-hidden="true">
                     <div class="panorama-track" id="panoramaTrack">
                         <button class="finale-entry" id="finaleStart" type="button">读懂文物，回到现实</button>
-                        <img src="images/journey-scroll.webp" alt="长征长卷：山路、群山与远方的长城">
+                        <img src="images/journey-scroll.webp?v=compact30" alt="长征长卷：山路、群山与远方的长城">
                         <div class="scroll-objects" aria-label="长卷文物">
                             <button type="button" class="scroll-object" data-edge="top" disabled><img src="images/scroll-object-1.webp" alt="铁索"></button>
                             <button type="button" class="scroll-object" data-edge="bottom" disabled><img src="images/scroll-object-2.webp" alt="鱼钩"></button>
@@ -998,9 +997,10 @@
             const scene = document.getElementById('videoScene');
             const video = document.getElementById('walkVideo');
             video.muted = true;
+            if (!video.getAttribute("src")) video.src = video.dataset.src;
             loadDeferredImage('arrivalPhoto');
             loadDeferredImage(document.querySelector('#handDragger img'));
-            loadDeferredImage('litShowcase').then(() => document.getElementById('showcasePulse').style.backgroundImage = 'url("images/showcase-lit.webp")');
+            loadDeferredImage('litShowcase').then(() => document.getElementById('showcasePulse').style.backgroundImage = 'url("images/showcase-lit.webp?v=compact30")');
             scene.classList.remove('to-black', 'show-arrival');
             scene.classList.add('active');
             scene.setAttribute('aria-hidden', 'false');
@@ -1273,8 +1273,8 @@
 <script src="./fish-game.js?v=original16"></script>
 
 <script src="./scroll-interaction.js?v=compressed27"></script>
-<script src="./journey-finale.js?v=original16"></script>
+<script src="./journey-finale.js?v=compact30"></script>
 
-<script src="./panorama-frames.js?v=original16"></script>
+<script>if (window.parent !== window) window.parent.postMessage({type:"museum-ready"}, location.origin);</script>
 </body>
 </html>

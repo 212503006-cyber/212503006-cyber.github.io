@@ -9,7 +9,7 @@
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-label','长卷结尾');
   overlay.innerHTML = `
-    <div class="finale-film"><video playsinline muted preload="auto" poster="./media/journey-finale-first.jpg" src="./media/journey-finale.mp4"></video><img class="finale-first-frame" src="./media/journey-finale-first.jpg" alt="" aria-hidden="true">
+    <div class="finale-film"><video playsinline muted preload="none" poster="./media/journey-finale-first.jpg" data-src="./media/journey-finale.mp4?v=compact30"></video><img class="finale-first-frame" src="./media/journey-finale-first.jpg" alt="" aria-hidden="true">
     <button class="finale-play" type="button" hidden>播放视频</button></div>
     <div class="finale-paper" hidden>
       <div class="finale-composition">
@@ -91,6 +91,7 @@
   }
   function playFilm() {
     play.hidden = true;
+    if (!video.getAttribute("src")) video.src = video.dataset.src;
     video.play().catch(() => { play.hidden = false; video.controls = true; });
   }
   // Keep the matching first frame above the decoder until a frame is painted.

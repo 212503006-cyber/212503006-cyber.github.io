@@ -11,6 +11,8 @@
 #load .startup-artifact img{position:absolute;width:auto;max-width:100%;height:29px;object-fit:contain;filter:grayscale(1) brightness(0) drop-shadow(0 4px 3px #341d0f77)}
 #load .startup-artifact .glow{filter:sepia(1) saturate(3.8) hue-rotate(348deg) brightness(1.3);opacity:0;animation:artifactLight 2.1s ease-in-out infinite;animation-delay:calc(var(--order) * .17s)}
 #load .startup-copy{letter-spacing:.12em;text-shadow:0 1px 0 #ffebc2;animation:startupPulse 1.2s ease-in-out infinite alternate}
+#retryLoad{border:1px solid #825728;background:#f4d39b;color:#56371f;border-radius:8px;padding:10px 22px;font:inherit;cursor:pointer}
+#retryLoad[hidden]{display:none}
 @keyframes artifactLight{0%,12%,100%{opacity:0;transform:translateY(0)}30%,75%{opacity:1;transform:translateY(-4px)}}
 @keyframes startupPulse{from{opacity:.65}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#load .startup-artifact .glow,#load .startup-copy{animation:none;opacity:1}}
@@ -20,12 +22,34 @@
 #fullscreenNotice[hidden]{display:none}
 </style></head><body>
 <div id="presentation"><iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div></div><button id="full" hidden>全屏</button><div id="fullscreenNotice" role="status" hidden>此浏览器无法自动进入全屏。可尝试浏览器的全屏选项，或将网页添加到主屏幕后打开。</div>
+<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div><button id="retryLoad" type="button" hidden>重新加载</button></div></div><button id="full" hidden>全屏</button><div id="fullscreenNotice" role="status" hidden>此浏览器无法自动进入全屏。可尝试浏览器的全屏选项，或将网页添加到主屏幕后打开。</div>
 <script>
 const stage=document.getElementById('stage'), loader=document.getElementById('load'), full=document.getElementById('full');
 const artifacts=loader.querySelector('.startup-artifacts');
 for(let i=1;i<=7;i++){const item=document.createElement('div');item.className='startup-artifact';item.style.setProperty('--order',i-1);for(const glow of [false,true]){const img=document.createElement('img');img.src='./images/artifact-'+i+'.webp';img.alt='';if(glow)img.className='glow';item.appendChild(img)}artifacts.appendChild(item)}
 const startupAt=performance.now();
+const retryLoad=document.getElementById('retryLoad');
+let startupTimer=0,stageShown=false;
+function armStartupRetry(){
+ clearTimeout(startupTimer);retryLoad.hidden=true;
+ startupTimer=setTimeout(()=>{retryLoad.hidden=false;loader.querySelector('.startup-copy').textContent='加载时间较长'},12000);
+}
+function revealStage(){
+ if(stageShown)return;
+ try{
+  if(typeof stage.contentWindow.goToPage2!=='function')return;
+  stage.contentDocument.addEventListener('click',tryTouchFullscreen,{capture:true,passive:true});
+ }catch{return;}
+ stageShown=true;clearTimeout(startupTimer);
+ setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));
+}
+window.addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===stage.contentWindow&&event.data?.type==='museum-ready')revealStage();
+});
+retryLoad.onclick=()=>{
+ loader.querySelector('.startup-copy').textContent='加载中……';
+ armStartupRetry();stage.src='./experience.html?v=compact30&retry='+Date.now();
+};
 let frame=0, last='';
 let fullscreenAttempted=false,noticeTimer=0;
 function showFullscreenNotice(){
@@ -71,12 +95,10 @@ function fit(){
  loader.style.transform=transform;
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
-stage.addEventListener('load',()=>{
- try{stage.contentDocument.addEventListener('click',tryTouchFullscreen,{capture:true,passive:true});}catch{}
- setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));
-});
+stage.addEventListener('load',revealStage);
 fit();
-stage.src='./experience.html?v=fullscreen29';
+armStartupRetry();
+stage.src='./experience.html?v=compact30';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=()=>{fullscreenAttempted=true;requestPageFullscreen(true);schedule()};
 addEventListener('resize',schedule,{passive:true});
