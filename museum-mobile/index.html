@@ -26,7 +26,7 @@ function fit(){
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',()=>{fit();stage.classList.add('ready');loader.hidden=true;});
 fit();
-stage.src='./experience.html?v=portrait12';
+stage.src='./experience.html?v=original16';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
