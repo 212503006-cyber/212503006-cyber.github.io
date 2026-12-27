@@ -238,6 +238,8 @@
             video = next;
         }
         const playingVideo = video;
+        playingVideo.playsInline = true;
+        playingVideo.setAttribute('webkit-playsinline', '');
         dialog.classList.add('is-video-loading');
         dialog.classList.remove('is-video-ready');
         poster.classList.remove('is-playing');
@@ -256,26 +258,21 @@
             showStage();
             poster.classList.add('is-playing');
             videoStatus.textContent = '请点击播放按钮观看视频';
+            playingVideo.controls = true;
             videoStage.querySelector('.detail-video-actions').hidden = false;
         };
         const onPlaying = () => {
             if (!stillHere() || started) return;
             started = true;
             clearTimeout(fallback);
-            // Hold the first frame while the scroll-to-video dissolve completes.
-            playingVideo.pause();
-            try { playingVideo.currentTime = 0; } catch {}
+            // Keep playback in the original tap activation on mobile browsers.
             showStage();
-            timer = setTimeout(() => {
-                if (!stillHere()) return;
-                const uncover = () => {
-                    if (stillHere() && !playingVideo.paused) poster.classList.add('is-playing');
-                };
-                playingVideo.play().then(() => {
-                    if (playingVideo.requestVideoFrameCallback) frame = playingVideo.requestVideoFrameCallback(uncover);
-                    else setTimeout(uncover, 100);
-                }).catch(showControls);
-            }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850);
+            const uncover = () => {
+                if (stillHere()) poster.classList.add('is-playing');
+            };
+            if (playingVideo.requestVideoFrameCallback) frame = playingVideo.requestVideoFrameCallback(uncover);
+            else timer = setTimeout(uncover, 120);
+
         };
         const onPoster = () => { if (!started) showStage(); };
         playingVideo.addEventListener('playing', onPlaying);
