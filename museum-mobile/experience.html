@@ -1097,6 +1097,7 @@
                 document.getElementById('showcasePulse').classList.add('ready');
                 document.getElementById('showcaseHotspot').classList.add('ready');
             }, 1150);
+            setTimeout(enterLoadingPage, 2100);
         }
 
         function playPanoramaIntro(loadingScreen, panoramaPage) {
@@ -1174,6 +1175,15 @@
         function enterLoadingPage() {
             if (loadingPageStarted) return;
             loadingPageStarted = true;
+            const previousScene = document.getElementById('videoScene');
+            previousScene.classList.remove('active');
+            previousScene.style.display = 'none';
+            previousScene.style.pointerEvents = 'none';
+            document.getElementById('walkVideo')?.pause();
+            document.getElementById('caseDialog')?.classList.remove('active');
+            document.getElementById('blackFlash')?.classList.remove('on');
+            document.getElementById('sceneScrim')?.classList.remove('on');
+
             setTimeout(() => {
                 const page = document.getElementById('panoramaPage');
                 if (page.classList.contains('show')) return;
