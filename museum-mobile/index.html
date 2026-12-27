@@ -3,19 +3,26 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17100c;overscroll-behavior:none}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
-#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:#17100c url('./images/background.webp') center/cover no-repeat;color:#ffe7bb;font:18px "Songti SC","STSong","SimSun",serif}
-#load .startup-title{width:min(65vw,750px);display:flex;flex-direction:column;align-items:center}
-#load .startup-title img:first-child{width:100%;height:auto}
-#load .startup-title img:last-child{width:55%;height:auto;margin-top:-2%}
-#load .startup-copy{letter-spacing:.2em;animation:startupPulse 1.2s ease-in-out infinite alternate}
-@keyframes startupPulse{from{opacity:.55}to{opacity:1}}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#d89b52 url('./images/loading-bg.webp') center/cover no-repeat;color:#56371f;font:18px "HuiwenMincho","Songti SC","STSong","SimSun",serif}
+#load .startup-artifacts{width:min(78vw,390px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center}
+#load .startup-artifact{position:relative;height:36px;display:grid;place-items:center;isolation:isolate}
+#load .startup-artifact::before{content:"";position:absolute;z-index:-1;bottom:1px;width:60%;height:5px;border-radius:50%;background:#57301966;filter:blur(3px)}
+#load .startup-artifact img{position:absolute;width:auto;max-width:100%;height:29px;object-fit:contain;filter:grayscale(1) brightness(0) drop-shadow(0 4px 3px #341d0f77)}
+#load .startup-artifact .glow{filter:sepia(1) saturate(3.8) hue-rotate(348deg) brightness(1.3);opacity:0;animation:artifactLight 2.1s ease-in-out infinite;animation-delay:calc(var(--order) * .17s)}
+#load .startup-copy{letter-spacing:.12em;text-shadow:0 1px 0 #ffebc2;animation:startupPulse 1.2s ease-in-out infinite alternate}
+@keyframes artifactLight{0%,12%,100%{opacity:0;transform:translateY(0)}30%,75%{opacity:1;transform:translateY(-4px)}}
+@keyframes startupPulse{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#load .startup-artifact .glow,#load .startup-copy{animation:none;opacity:1}}
 #load[hidden],#full[hidden]{display:none}
 #full{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2;background:#24180dbb;color:#fff2db;border:0;border-radius:8px;padding:8px 12px;opacity:.8}
 </style></head><body>
 <iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<div id="load" role="status"><div class="startup-title"><img src="./images/title-main.webp" alt="物语长征"><img src="./images/title-sub.webp" alt="不灭的信仰"></div><div class="startup-copy">加载中……</div></div><button id="full" hidden>全屏</button>
+<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div><button id="full" hidden>全屏</button>
 <script>
 const stage=document.getElementById('stage'), loader=document.getElementById('load'), full=document.getElementById('full');
+const artifacts=loader.querySelector('.startup-artifacts');
+for(let i=1;i<=7;i++){const item=document.createElement('div');item.className='startup-artifact';item.style.setProperty('--order',i-1);for(const glow of [false,true]){const img=document.createElement('img');img.src='./images/artifact-'+i+'.webp';img.alt='';if(glow)img.className='glow';item.appendChild(img)}artifacts.appendChild(item)}
+const startupAt=performance.now();
 let frame=0, last='';
 function fit(){
  frame=0;
@@ -29,9 +36,9 @@ function fit(){
   : 'scale('+w/1280+','+h/720+')';
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
-stage.addEventListener('load',()=>{fit();stage.classList.add('ready');loader.hidden=true;});
+stage.addEventListener('load',()=>{setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));});
 fit();
-stage.src='./experience.html?v=layout22';
+stage.src='./experience.html?v=startup23';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
