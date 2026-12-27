@@ -1110,6 +1110,7 @@
                 if (transitioning) return;
                 transitioning=true;
                 clearTimeout(watchdog);
+                clearTimeout(stallTimer);
                 if (stopFrames) stopFrames();
                 panoramaPage.classList.add('show');
                 panoramaPage.setAttribute('aria-hidden','false');
@@ -1131,24 +1132,40 @@
                     canvas.hidden=true; video.hidden=false; retry.hidden=false;
                 });
             }
+            let stallTimer = 0, lastTime = -1;
+            function offerContinue() {
+                if (transitioning) return;
+                retry.textContent = '继续进入长卷';
+                retry.hidden = false;
+                retry.onclick = revealPanorama;
+                clearTimeout(stallTimer);
+                stallTimer = setTimeout(revealPanorama, 3500);
+            }
+            function watchPlayback() {
+                clearTimeout(stallTimer);
+                stallTimer = setTimeout(offerContinue, 6500);
+            }
             function playNative() {
                 canvas.hidden=true; video.hidden=false; retry.hidden=true; video.muted=true;
-                video.play().catch(playFrames);
-                watchdog=setTimeout(() => { if (video.currentTime < .1) playFrames(); },2500);
+                video.play().catch(offerContinue);
+                watchPlayback();
             }
             scene.hidden=false; loadingScreen.classList.remove('show');
             video.addEventListener('ended',revealPanorama,{once:true});
             video.addEventListener('timeupdate',() => {
                 if (Number.isFinite(video.duration) && video.duration > 0) progress.value=video.currentTime/video.duration;
+                if (video.currentTime > lastTime) {
+                    lastTime = video.currentTime;
+                    clearTimeout(stallTimer);
+                    retry.hidden = true;
+                    watchPlayback();
+                }
             });
-            video.addEventListener('error',playFrames);
-            retry.onclick=() => { if (framesTried) { retry.hidden=true; framesTried=false; playFrames(); } else playNative(); };
-            if (location.protocol === 'file:') {
-                playFrames();
-            } else {
-                video.src='./media/panorama-intro.mp4';
-                playNative();
-            }
+            video.addEventListener('error',offerContinue,{once:true});
+            video.addEventListener('waiting',watchPlayback);
+            retry.onclick=offerContinue;
+            video.src='./media/panorama-intro.mp4';
+            playNative();
         }
 
         let loadingPageStarted = false;
