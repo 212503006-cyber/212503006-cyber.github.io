@@ -301,18 +301,17 @@
             if (url) prepareVideo(url);
         });
     }
-    // Cache first-frame images ahead of time without starting any video.
-    for (const media of Object.values(experienceMedia)) {
-        const stem = media.video.split('/').pop().replace(/\.mp4$/i, '');
-        const firstFrame = new Image();
-        firstFrame.src = './images/video-posters/' + stem + '.jpg';
-    }
-
     // Begin loading when the panorama opens, including on touch-only devices.
     let warming = false;
     function warmClips() {
         if (warming || !page.classList.contains('show')) return;
         warming = true;
+        for (const media of Object.values(experienceMedia)) {
+            const stem = media.video.split('/').pop().replace(/\.mp4$/i, '');
+            const poster = new Image();
+            poster.src = './images/video-posters/' + stem + '.jpg';
+        }
+        if (navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType || '')) return;
         const clips = Object.values(experienceMedia).map(item => item.video);
         function warmNext() {
             if (!page.classList.contains('show') || !clips.length) return;
@@ -385,9 +384,9 @@
     coverage.height = 67;
     const mask = coverage.getContext('2d', { willReadFrequently: true });
     const illustration = new Image();
-    illustration.src = './images/iron-illustration.webp';
+
     const panoramaBackground = new Image();
-    panoramaBackground.src = './images/journey-scroll.webp';
+
     let revealReady = false, revealPointer = null, lastPoint = null, keyboardPoint = null;
     let revealTimer = null, revealRun = 0;
     let selected = null;
@@ -565,6 +564,8 @@
         paint.globalCompositeOperation = 'source-over';
         paint.fillStyle = '#e9be82';
         paint.fillRect(0, 0, CW, CH);
+        if (!illustration.src) illustration.src = './images/iron-illustration.webp';
+        if (!panoramaBackground.src) panoramaBackground.src = './images/journey-scroll.webp?v=compact30';
         Promise.all([illustration.decode(), panoramaBackground.decode().catch(() => null)]).then(() => {
             if (run !== revealRun || currentStage !== 'reveal') return;
             if (panoramaBackground.naturalWidth) {

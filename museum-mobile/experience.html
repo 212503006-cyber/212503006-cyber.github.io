@@ -327,7 +327,7 @@
             transform: translate3d(0,0,0); will-change: transform;
         }
         .panorama-track > img {
-            display: block; flex: 0 0 auto; height: 100%; width: auto; max-width: none;
+            display: block; flex: 0 0 auto; height: 100%; width: auto; max-width: none; aspect-ratio: 4800 / 612;
             object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none;
         }
         .scroll-objects { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
@@ -688,13 +688,13 @@
                 <div class="loading-screen" id="loadingScreen" aria-live="polite">
                     <div class="loading-content">
                         <div class="loading-artifacts" aria-label="文物加载进度">
-                            <div class="loading-artifact" style="--loading-order:0"><img class="loading-silhouette" src="images/artifact-1.webp" alt="铁索"><img class="loading-glow" src="images/artifact-1.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:1"><img class="loading-silhouette" src="images/artifact-2.webp" alt="鱼钩"><img class="loading-glow" src="images/artifact-2.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:2"><img class="loading-silhouette" src="images/artifact-3.webp" alt="半条被子"><img class="loading-glow" src="images/artifact-3.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:3"><img class="loading-silhouette" src="images/artifact-4.webp" alt="草鞋"><img class="loading-glow" src="images/artifact-4.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:4"><img class="loading-silhouette" src="images/artifact-5.webp" alt="军号"><img class="loading-glow" src="images/artifact-5.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:5"><img class="loading-silhouette" src="images/artifact-6.webp" alt="马灯"><img class="loading-glow" src="images/artifact-6.webp" alt=""></div>
-                            <div class="loading-artifact" style="--loading-order:6"><img class="loading-silhouette" src="images/artifact-7.webp" alt="皮带"><img class="loading-glow" src="images/artifact-7.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:0"><img class="loading-silhouette" data-src="images/loading-artifact-1.webp" alt="铁索"><img class="loading-glow" data-src="images/loading-artifact-1.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:1"><img class="loading-silhouette" data-src="images/loading-artifact-2.webp" alt="鱼钩"><img class="loading-glow" data-src="images/loading-artifact-2.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:2"><img class="loading-silhouette" data-src="images/loading-artifact-3.webp" alt="半条被子"><img class="loading-glow" data-src="images/loading-artifact-3.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:3"><img class="loading-silhouette" data-src="images/loading-artifact-4.webp" alt="草鞋"><img class="loading-glow" data-src="images/loading-artifact-4.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:4"><img class="loading-silhouette" data-src="images/loading-artifact-5.webp" alt="军号"><img class="loading-glow" data-src="images/loading-artifact-5.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:5"><img class="loading-silhouette" data-src="images/loading-artifact-6.webp" alt="马灯"><img class="loading-glow" data-src="images/loading-artifact-6.webp" alt=""></div>
+                            <div class="loading-artifact" style="--loading-order:6"><img class="loading-silhouette" data-src="images/loading-artifact-7.webp" alt="皮带"><img class="loading-glow" data-src="images/loading-artifact-7.webp" alt=""></div>
                         </div>
                         <div class="loading-copy" aria-label="加载中……"><span aria-hidden="true" style="--character-order:0">加</span><span aria-hidden="true" style="--character-order:1">载</span><span aria-hidden="true" style="--character-order:2">中</span><span aria-hidden="true" style="--character-order:3">…</span><span aria-hidden="true" style="--character-order:4">…</span></div>
                     </div>
@@ -708,15 +708,15 @@
                 <div class="panorama-page" id="panoramaPage" role="region" tabindex="0" aria-label="长征主题长卷，可左右拖动或使用方向键浏览" aria-hidden="true">
                     <div class="panorama-track" id="panoramaTrack">
                         <button class="finale-entry" id="finaleStart" type="button">读懂文物，回到现实</button>
-                        <img src="images/journey-scroll.webp?v=compact30" alt="长征长卷：山路、群山与远方的长城">
+                        <img data-src="images/journey-scroll.webp?v=compact30" alt="长征长卷：山路、群山与远方的长城">
                         <div class="scroll-objects" aria-label="长卷文物">
-                            <button type="button" class="scroll-object" data-edge="top" disabled><img src="images/scroll-object-1.webp" alt="铁索"></button>
-                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img src="images/scroll-object-2.webp" alt="鱼钩"></button>
-                            <button type="button" class="scroll-object" data-edge="top" disabled><img src="images/scroll-object-3.webp" alt="马灯"></button>
-                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img src="images/scroll-object-4.webp" alt="草鞋"></button>
-                            <button type="button" class="scroll-object" data-edge="top" disabled><img src="images/scroll-object-5.webp" alt="军号"></button>
-                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img src="images/scroll-object-6.webp" alt="半条被子"></button>
-                            <button type="button" class="scroll-object" data-edge="top" disabled><img src="images/scroll-object-7.webp" alt="皮带"></button>
+                            <button type="button" class="scroll-object" data-edge="top" disabled><img data-src="images/scroll-object-1.webp" alt="铁索"></button>
+                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img data-src="images/scroll-object-2.webp" alt="鱼钩"></button>
+                            <button type="button" class="scroll-object" data-edge="top" disabled><img data-src="images/scroll-object-3.webp" alt="马灯"></button>
+                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img data-src="images/scroll-object-4.webp" alt="草鞋"></button>
+                            <button type="button" class="scroll-object" data-edge="top" disabled><img data-src="images/scroll-object-5.webp" alt="军号"></button>
+                            <button type="button" class="scroll-object" data-edge="bottom" disabled><img data-src="images/scroll-object-6.webp" alt="半条被子"></button>
+                            <button type="button" class="scroll-object" data-edge="top" disabled><img data-src="images/scroll-object-7.webp" alt="皮带"></button>
                         </div>
                     </div>
                 </div>
@@ -1170,6 +1170,7 @@
         const panoramaPage = document.getElementById('panoramaPage');
             const loadingStartedAt = performance.now();
             loadingScreen.classList.add('show');
+            document.querySelectorAll('#panoramaTrack img[data-src], #loadingScreen img[data-src]').forEach(loadDeferredImage);
             const introVideo = document.getElementById('panoramaIntroVideo');
             if (!introVideo.getAttribute('src')) {
                 introVideo.src = './media/panorama-intro.mp4?v=mobile20';
@@ -1272,7 +1273,7 @@
 <script src="./bugle-game.js?v=original16"></script>
 <script src="./fish-game.js?v=original16"></script>
 
-<script src="./scroll-interaction.js?v=compressed27"></script>
+<script src="./scroll-interaction.js?v=compact31"></script>
 <script src="./journey-finale.js?v=compact30"></script>
 
 <script>if (window.parent !== window) window.parent.postMessage({type:"museum-ready"}, location.origin);</script>
