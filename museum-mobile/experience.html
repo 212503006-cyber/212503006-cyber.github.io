@@ -845,6 +845,8 @@
             typingFinished = false;
             clearInterval(typeTimer);
             clearTimeout(nextTimer);
+            typeTimer = null;
+            nextTimer = null;
 
             const slots = document.querySelectorAll('#dipperLayer .artifact-slot');
             const artifactIndex = i;
