@@ -1124,13 +1124,9 @@
                 },50);
             }
             function playFrames() {
-                if (framesTried) { retry.hidden=false; return; }
                 framesTried=true;
                 clearTimeout(watchdog);
-                video.pause(); video.hidden=true; canvas.hidden=false; retry.hidden=true;
-                stopFrames=window.startPanoramaFrames(canvas,progress,revealPanorama,() => {
-                    canvas.hidden=true; video.hidden=false; retry.hidden=false;
-                });
+                video.pause(); video.hidden=false; canvas.hidden=true; retry.hidden=false;
             }
             function playNative() {
                 canvas.hidden=true; video.hidden=false; retry.hidden=true; video.muted=true;
@@ -1155,7 +1151,7 @@
                 if (Number.isFinite(video.duration) && video.duration > 0) progress.value=video.currentTime/video.duration;
             });
             video.addEventListener('error',playFrames);
-            retry.onclick=() => { if (framesTried) { retry.hidden=true; framesTried=false; playFrames(); } else playNative(); };
+            retry.onclick=() => { framesTried=false; video.load(); playNative(); };
             if (location.protocol === 'file:') playFrames();
             else playNative();
         }
@@ -1173,7 +1169,7 @@
             loadingScreen.classList.add('show');
             const introVideo = document.getElementById('panoramaIntroVideo');
             if (!introVideo.getAttribute('src')) {
-                introVideo.src = './media/panorama-intro.mp4?v=mobile19';
+                introVideo.src = './media/panorama-intro.mp4?v=mobile20';
                 introVideo.load();
             }
             window.journeyMusic?.resumeLoading();
