@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>物语长征——不灭的信仰</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>物语长征——不灭的信仰</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
-#presentation{position:fixed;inset:0;overflow:hidden;contain:strict;background:#000}
+#presentation{position:fixed;left:0;top:0;width:100%;height:100%;height:100dvh;overflow:hidden;contain:strict;background:#000}
 #load{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#d89b52 url('./images/loading-bg.webp') center/cover no-repeat;color:#56371f;font:18px "HuiwenMincho","Songti SC","STSong","SimSun",serif}
 #load .startup-artifacts{width:min(78vw,390px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center}
 #load .startup-artifact{position:relative;height:36px;display:grid;place-items:center;isolation:isolate}
@@ -16,18 +16,44 @@
 @media(prefers-reduced-motion:reduce){#load .startup-artifact .glow,#load .startup-copy{animation:none;opacity:1}}
 #load[hidden],#full[hidden]{display:none}
 #full{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2;background:#24180dbb;color:#fff2db;border:0;border-radius:8px;padding:8px 12px;opacity:.8}
+#fullscreenNotice{position:fixed;z-index:3;top:max(48px,env(safe-area-inset-top));right:10px;max-width:min(280px,90vw);padding:10px 14px;background:#24180de8;color:#fff2db;border-radius:8px;font:14px/1.5 sans-serif}
+#fullscreenNotice[hidden]{display:none}
 </style></head><body>
 <div id="presentation"><iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div></div><button id="full" hidden>全屏</button>
+<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div></div><button id="full" hidden>全屏</button><div id="fullscreenNotice" role="status" hidden>此浏览器无法自动进入全屏。可尝试浏览器的全屏选项，或将网页添加到主屏幕后打开。</div>
 <script>
 const stage=document.getElementById('stage'), loader=document.getElementById('load'), full=document.getElementById('full');
 const artifacts=loader.querySelector('.startup-artifacts');
 for(let i=1;i<=7;i++){const item=document.createElement('div');item.className='startup-artifact';item.style.setProperty('--order',i-1);for(const glow of [false,true]){const img=document.createElement('img');img.src='./images/artifact-'+i+'.webp';img.alt='';if(glow)img.className='glow';item.appendChild(img)}artifacts.appendChild(item)}
 const startupAt=performance.now();
 let frame=0, last='';
+let fullscreenAttempted=false,noticeTimer=0;
+function showFullscreenNotice(){
+ const notice=document.getElementById('fullscreenNotice');
+ notice.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.hidden=true,6000);
+}
+function requestPageFullscreen(notify=false){
+ const root=document.documentElement;
+ if(document.fullscreenElement||document.webkitFullscreenElement)return;
+ const request=root.requestFullscreen||root.webkitRequestFullscreen;
+ if(!request){if(notify)showFullscreenNotice();return;}
+ try{const result=request.call(root);result?.catch(()=>{if(notify)showFullscreenNotice()});}catch{if(notify)showFullscreenNotice()}
+}
+function tryTouchFullscreen(){
+ if(fullscreenAttempted||!matchMedia('(pointer:coarse)').matches)return;
+ fullscreenAttempted=true;
+ requestPageFullscreen();
+}
 function fit(){
  frame=0;
  const presentation=document.getElementById('presentation');
+ const viewport=window.visualViewport;
+ if(viewport&&Math.abs(viewport.scale-1)<.02){
+  presentation.style.width=viewport.width+'px';
+  presentation.style.height=viewport.height+'px';
+  presentation.style.left=viewport.offsetLeft+'px';
+  presentation.style.top=viewport.offsetTop+'px';
+ }
  const w=presentation.clientWidth,h=presentation.clientHeight;
  if(!w||!h)return;
  const key=w+':'+h;
@@ -45,13 +71,18 @@ function fit(){
  loader.style.transform=transform;
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
-stage.addEventListener('load',()=>{setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));});
+stage.addEventListener('load',()=>{
+ try{stage.contentDocument.addEventListener('click',tryTouchFullscreen,{capture:true,passive:true});}catch{}
+ setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));
+});
 fit();
-stage.src='./experience.html?v=portrait28';
+stage.src='./experience.html?v=fullscreen29';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
-full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
+full.onclick=()=>{fullscreenAttempted=true;requestPageFullscreen(true);schedule()};
 addEventListener('resize',schedule,{passive:true});
 addEventListener('orientationchange',schedule,{passive:true});
 window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
 document.addEventListener('fullscreenchange',()=>{full.hidden=!!document.fullscreenElement||!matchMedia('(pointer:coarse)').matches;schedule()});
+document.addEventListener('webkitfullscreenchange',()=>{full.hidden=!!document.webkitFullscreenElement||!matchMedia('(pointer:coarse)').matches;schedule()});
 </script></body></html>
