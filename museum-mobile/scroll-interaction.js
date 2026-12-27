@@ -32,9 +32,7 @@
             if (isBelt) {
                 const track = page.querySelector('.panorama-track');
                 const transform = track && getComputedStyle(track).transform;
-                let x = 0;
-                try { if (transform && transform !== 'none') x = new DOMMatrixReadOnly(transform).m41; }
-                catch { x = parseFloat(track?.style.transform.match(/translate3d\(([-.\d]+)/)?.[1] || '0'); }
+                const x = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m41 : 0;
                 if (lastTrackX !== null && Math.abs(x - lastTrackX) > .01)
                     beltReturning = x > lastTrackX;
                 lastTrackX = x;
@@ -212,7 +210,7 @@
         if (!url) return null;
         if (videoPool.has(url)) return videoPool.get(url);
         const item = document.createElement('video');
-        item.preload = 'metadata';
+        item.preload = 'auto';
         item.playsInline = true;
         item.controls = true;
         item.addEventListener('ended', () => { if (item === video) finishVideo(); });
@@ -240,8 +238,6 @@
             video = next;
         }
         const playingVideo = video;
-        playingVideo.playsInline = true;
-        playingVideo.setAttribute('webkit-playsinline', '');
         dialog.classList.add('is-video-loading');
         dialog.classList.remove('is-video-ready');
         poster.classList.remove('is-playing');
@@ -260,18 +256,14 @@
             showStage();
             poster.classList.add('is-playing');
             videoStatus.textContent = '请点击播放按钮观看视频';
-            playingVideo.controls = true;
             videoStage.querySelector('.detail-video-actions').hidden = false;
         };
         const onPlaying = () => {
             if (!stillHere() || started) return;
             started = true;
             clearTimeout(fallback);
-            // Keep playback in the original tap activation on mobile browsers.
             showStage();
-            const uncover = () => {
-                if (stillHere()) poster.classList.add('is-playing');
-            };
+            const uncover = () => { if (stillHere()) poster.classList.add('is-playing'); };
             if (playingVideo.requestVideoFrameCallback) frame = playingVideo.requestVideoFrameCallback(uncover);
             else timer = setTimeout(uncover, 120);
 
@@ -296,12 +288,37 @@
         try { playingVideo.currentTime = 0; } catch {}
         playingVideo.play().catch(showControls);
     }
+    // Warm the relevant clip before the click, including on touch devices.
+    for (const eventName of ['pointerover', 'pointerdown', 'focusin']) {
+        page.addEventListener(eventName, event => {
+            if (dialog.open) return;
+            const object = event.target.closest('button.scroll-object.is-ready');
+            const url = object && experienceMedia[object.querySelector('img').alt]?.video;
+            if (url) prepareVideo(url);
+        });
+    }
     // Cache first-frame images ahead of time without starting any video.
     for (const media of Object.values(experienceMedia)) {
         const stem = media.video.split('/').pop().replace(/\.mp4$/i, '');
         const firstFrame = new Image();
         firstFrame.src = './images/video-posters/' + stem + '.jpg';
     }
+
+    // Begin loading when the panorama opens, including on touch-only devices.
+    let warming = false;
+    function warmClips() {
+        if (warming || !page.classList.contains('show')) return;
+        warming = true;
+        const clips = Object.values(experienceMedia).map(item => item.video);
+        function warmNext() {
+            if (!page.classList.contains('show') || !clips.length) return;
+            prepareVideo(clips.shift());
+            setTimeout(warmNext, 1400);
+        }
+        setTimeout(warmNext, 350);
+    }
+    new MutationObserver(warmClips).observe(page, { attributes: true, attributeFilter: ['class'] });
+    warmClips();
 
     const content = dialog.querySelector('.detail-content');
     const lanternGame = window.createLanternGame(dialog, () => {
