@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>
+window.addEventListener('error', function(e) {
+ const img=e.target;
+ if (!(img instanceof HTMLImageElement) || !img.src) return;
+ const count=Number(img.dataset.retry||0);
+ if(count>=3) return;
+ img.dataset.retry=String(count+1);
+ const url=new URL(img.src,location.href);
+ url.searchParams.set('retry',String(count+1));
+ setTimeout(()=>{img.src=url.href},500*(count+1));
+},true);
+</script>
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
