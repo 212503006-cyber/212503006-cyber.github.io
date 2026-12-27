@@ -612,7 +612,11 @@ window.addEventListener('error', function(e) {
  #panoramaIntroProgress::-webkit-progress-value { background:#e7b66b; }
  #panoramaIntroProgress::-moz-progress-bar { background:#e7b66b; }
 </style>
-<style>@media (pointer:coarse){html,body,.page-container{height:100dvh} #mobileRotate{position:fixed;inset:0;z-index:2147483646;background:#19120d;color:#ffe7bb;display:grid;place-content:center;text-align:center;gap:14px} #mobileRotate[hidden]{display:none}}</style></head>
+<style>@media (pointer:coarse){html,body,.page-container{height:100dvh} #mobileRotate{position:fixed;inset:0;z-index:2147483646;background:#19120d;color:#ffe7bb;display:grid;place-content:center;text-align:center;gap:14px} #mobileRotate[hidden]{display:none}}</style><style>
+#showcaseHotspot { position:absolute; inset:auto 4% 5% auto; width:auto; height:auto; padding:12px 22px; color:#fff0d0; font:20px "HuiwenMincho",serif; background:#372515d9; border:1px solid #e6c89a; border-radius:8px; opacity:0; pointer-events:none; z-index:8; }
+#showcaseHotspot.ready { opacity:1; pointer-events:auto; }
+#videoScene.show-lit #litShowcase { object-fit:cover; object-position:center; }
+</style></head>
 <body>
     <audio id="journeyOpeningMusic" src="./media/opening-theme-2.mp3" autoplay loop playsinline preload="auto" hidden></audio>
     <script src="./journey-music-clean.js"></script>
@@ -686,7 +690,7 @@ window.addEventListener('error', function(e) {
                 <img id="litShowcase" data-src="images/showcase-lit.webp" alt="展柜点亮后的展厅">
                 <div class="arrival-drop-zone" id="arrivalDropZone" aria-hidden="true"></div>
                 <div id="showcasePulse" aria-hidden="true"></div>
-                <button id="showcaseHotspot" type="button" aria-label="点击进入下一展区" onclick="enterLoadingPage()"></button>
+                <button id="showcaseHotspot" type="button" aria-label="进入长卷" onclick="enterLoadingPage()">进入长卷 →</button>
                 <div class="hand-prompt" id="handPrompt">
                     <span class="hand-prompt-copy">
                         <span class="hand-prompt-main">拖动手部</span>
@@ -1109,7 +1113,7 @@ window.addEventListener('error', function(e) {
                 document.getElementById('showcasePulse').classList.add('ready');
                 document.getElementById('showcaseHotspot').classList.add('ready');
             }, 1150);
-            setTimeout(enterLoadingPage, 2100);
+
         }
 
         function playPanoramaIntro(loadingScreen, panoramaPage) {
