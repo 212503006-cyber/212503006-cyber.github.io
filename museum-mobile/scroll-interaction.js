@@ -32,7 +32,9 @@
             if (isBelt) {
                 const track = page.querySelector('.panorama-track');
                 const transform = track && getComputedStyle(track).transform;
-                const x = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).m41 : 0;
+                let x = 0;
+                try { if (transform && transform !== 'none') x = new DOMMatrixReadOnly(transform).m41; }
+                catch { x = parseFloat(track?.style.transform.match(/translate3d\(([-.\d]+)/)?.[1] || '0'); }
                 if (lastTrackX !== null && Math.abs(x - lastTrackX) > .01)
                     beltReturning = x > lastTrackX;
                 lastTrackX = x;

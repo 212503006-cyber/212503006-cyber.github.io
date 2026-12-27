@@ -1151,6 +1151,7 @@
                 watchPlayback();
             }
             scene.hidden=false; loadingScreen.classList.remove('show');
+            setTimeout(revealPanorama, 20000);
             video.addEventListener('ended',revealPanorama,{once:true});
             video.addEventListener('timeupdate',() => {
                 if (Number.isFinite(video.duration) && video.duration > 0) progress.value=video.currentTime/video.duration;
@@ -1173,6 +1174,19 @@
         function enterLoadingPage() {
             if (loadingPageStarted) return;
             loadingPageStarted = true;
+            setTimeout(() => {
+                const page = document.getElementById('panoramaPage');
+                if (page.classList.contains('show')) return;
+                const intro = document.getElementById('panoramaIntro');
+                const loading = document.getElementById('loadingScreen');
+                intro.querySelector('video')?.pause();
+                intro.hidden = true;
+                loading.classList.remove('show');
+                page.classList.add('show');
+                page.setAttribute('aria-hidden', 'false');
+                try { setPanoramaOffset(0); } catch {}
+            }, 26000);
+
             document.getElementById('showcasePulse').classList.remove('ready');
             document.getElementById('showcaseHotspot').classList.remove('ready');
             const loadingScreen = document.getElementById('loadingScreen');
