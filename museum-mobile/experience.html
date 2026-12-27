@@ -1163,7 +1163,7 @@
             loadingScreen.classList.add('show');
             const introVideo = document.getElementById('panoramaIntroVideo');
             if (!introVideo.getAttribute('src')) {
-                introVideo.src = './media/panorama-intro.mp4';
+                introVideo.src = './media/panorama-intro.mp4?v=mobile18';
                 introVideo.load();
             }
             window.journeyMusic?.resumeLoading();
@@ -1171,21 +1171,8 @@
                 setTimeout(() => artifact.classList.add('is-lit'), 240 + i * 520);
             });
 
-            const images = Array.from(document.querySelectorAll('#panoramaTrack img'));
-            const backgroundsReady = images.map(image => {
-                if (image.complete) return Promise.resolve();
-                return new Promise(resolve => {
-                    image.addEventListener('load', resolve, { once: true });
-                    image.addEventListener('error', resolve, { once: true });
-                });
-            });
-            const imagesReady = Promise.all(backgroundsReady);
-            imagesReady.then(() => {
-                const remaining = Math.max(0, 5200 - (performance.now() - loadingStartedAt));
-                setTimeout(() => {
-                    playPanoramaIntro(loadingScreen, panoramaPage);
-                }, remaining);
-            });
+            const remaining = Math.max(0, 5200 - (performance.now() - loadingStartedAt));
+            setTimeout(() => playPanoramaIntro(loadingScreen, panoramaPage), remaining);
         }
 
         const panoramaPage = document.getElementById('panoramaPage');
