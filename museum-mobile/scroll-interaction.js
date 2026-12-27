@@ -210,7 +210,7 @@
         if (!url) return null;
         if (videoPool.has(url)) return videoPool.get(url);
         const item = document.createElement('video');
-        item.preload = 'auto';
+        item.preload = 'metadata';
         item.playsInline = true;
         item.controls = true;
         item.addEventListener('ended', () => { if (item === video) finishVideo(); });
@@ -309,22 +309,6 @@
         const firstFrame = new Image();
         firstFrame.src = './images/video-posters/' + stem + '.jpg';
     }
-
-    // Begin loading when the panorama opens, including on touch-only devices.
-    let warming = false;
-    function warmClips() {
-        if (warming || !page.classList.contains('show')) return;
-        warming = true;
-        const clips = Object.values(experienceMedia).map(item => item.video);
-        function warmNext() {
-            if (!page.classList.contains('show') || !clips.length) return;
-            prepareVideo(clips.shift());
-            setTimeout(warmNext, 1400);
-        }
-        setTimeout(warmNext, 350);
-    }
-    new MutationObserver(warmClips).observe(page, { attributes: true, attributeFilter: ['class'] });
-    warmClips();
 
     const content = dialog.querySelector('.detail-content');
     const lanternGame = window.createLanternGame(dialog, () => {

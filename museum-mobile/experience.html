@@ -667,7 +667,7 @@
                 </div>
             </div>
             <div class="video-scene" id="videoScene" aria-hidden="true">
-                <video id="walkVideo" preload="metadata" playsinline muted>
+                <video id="walkVideo" preload="none" playsinline muted>
                     <source src="media/走进.mp4" type="video/mp4">
                 </video>
                 <img id="arrivalPhoto" data-src="media/视频结束展厅.webp" alt="长征博物馆展厅">
@@ -1175,7 +1175,7 @@
                     image.addEventListener('error', resolve, { once: true });
                 });
             });
-            const imagesReady = Promise.all(backgroundsReady);
+            const imagesReady = Promise.race([Promise.all(backgroundsReady), new Promise(resolve => setTimeout(resolve, 8000))]);
             imagesReady.then(() => {
                 const remaining = Math.max(0, 5200 - (performance.now() - loadingStartedAt));
                 setTimeout(() => {
