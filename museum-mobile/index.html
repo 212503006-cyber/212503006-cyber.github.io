@@ -12,12 +12,12 @@ const stage=document.getElementById('stage'), rotate=document.getElementById('ro
 const phone=matchMedia('(pointer:coarse)').matches;
 function fit(){
  const w=innerWidth,h=innerHeight;
- const portrait=phone&&h>w;
+ const portrait=h>w;
  stage.style.transform=portrait
   ? 'translate('+w+'px,0) rotate(90deg) scale('+h/1280+','+w/720+')'
   : 'scale('+w/1280+','+h/720+')';
  rotate.hidden=true;
- full.hidden=!phone||!!document.fullscreenElement;
+ full.hidden=!!document.fullscreenElement;
 }
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen()}catch{};fit()};
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);fit();
