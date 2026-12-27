@@ -33,16 +33,21 @@ function fit(){
  const key=w+':'+h;
  if(key===last)return;
  last=key;
- const scale=Math.min(w/720,h/1280), portraitWidth=720*scale, portraitHeight=1280*scale;
- const x=(w-portraitWidth)/2, y=(h-portraitHeight)/2;
- const transform='translate('+(x+portraitWidth)+'px,'+y+'px) rotate(90deg) scale('+scale+')';
+ let transform;
+ if(h>=w){
+  transform='translate('+w+'px,0) rotate(90deg) scale('+h/1280+','+w/720+')';
+ }else{
+  const scale=Math.min(w/720,h/1280), portraitWidth=720*scale, portraitHeight=1280*scale;
+  const x=(w-portraitWidth)/2, y=(h-portraitHeight)/2;
+  transform='translate('+(x+portraitWidth)+'px,'+y+'px) rotate(90deg) scale('+scale+')';
+ }
  stage.style.transform=transform;
  loader.style.transform=transform;
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',()=>{setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));});
 fit();
-stage.src='./experience.html?v=compressed27';
+stage.src='./experience.html?v=portrait28';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
