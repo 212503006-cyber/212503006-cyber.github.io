@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>物语长征——不灭的信仰</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17100c;overscroll-behavior:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
-#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#d89b52 url('./images/loading-bg.webp') center/cover no-repeat;color:#56371f;font:18px "HuiwenMincho","Songti SC","STSong","SimSun",serif}
+#load{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#d89b52 url('./images/loading-bg.webp') center/cover no-repeat;color:#56371f;font:18px "HuiwenMincho","Songti SC","STSong","SimSun",serif}
 #load .startup-artifacts{width:min(78vw,390px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center}
 #load .startup-artifact{position:relative;height:36px;display:grid;place-items:center;isolation:isolate}
 #load .startup-artifact::before{content:"";position:absolute;z-index:-1;bottom:1px;width:60%;height:5px;border-radius:50%;background:#57301966;filter:blur(3px)}
@@ -31,14 +31,16 @@ function fit(){
  const key=w+':'+h;
  if(key===last)return;
  last=key;
- stage.style.transform=h>w
-  ? 'translate('+w+'px,0) rotate(90deg) scale('+h/1280+','+w/720+')'
-  : 'scale('+w/1280+','+h/720+')';
+ const scale=Math.min(w/720,h/1280), portraitWidth=720*scale, portraitHeight=1280*scale;
+ const x=(w-portraitWidth)/2, y=(h-portraitHeight)/2;
+ const transform='translate('+(x+portraitWidth)+'px,'+y+'px) rotate(90deg) scale('+scale+')';
+ stage.style.transform=transform;
+ loader.style.transform=transform;
 }
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',()=>{setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));});
 fit();
-stage.src='./experience.html?v=flow24';
+stage.src='./experience.html?v=portrait25';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
