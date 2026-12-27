@@ -44,7 +44,7 @@
             const opacity = entering
                 ? entered * Math.max(0, Math.min(1, (.40 - distance) / .12)) : 0;
             const visibleOpacity = isBelt && beltReturning ? 0 : opacity;
-            if (isBelt) quote.style.setProperty('display', beltReturning ? 'none' : 'block', 'important');
+            if (isBelt) quote.style.setProperty('display', beltReturning ? 'none' : 'flex', 'important');
             quote.style.opacity = String(visibleOpacity);
             quote.classList.toggle('is-visible', visibleOpacity > .05);
             if (!opacity) continue;

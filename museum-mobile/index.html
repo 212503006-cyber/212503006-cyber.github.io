@@ -3,12 +3,17 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17100c;overscroll-behavior:none}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#ffe7bb;font:18px sans-serif}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:#17100c url('./images/background.webp') center/cover no-repeat;color:#ffe7bb;font:18px "Songti SC","STSong","SimSun",serif}
+#load .startup-title{width:min(65vw,750px);display:flex;flex-direction:column;align-items:center}
+#load .startup-title img:first-child{width:100%;height:auto}
+#load .startup-title img:last-child{width:55%;height:auto;margin-top:-2%}
+#load .startup-copy{letter-spacing:.2em;animation:startupPulse 1.2s ease-in-out infinite alternate}
+@keyframes startupPulse{from{opacity:.55}to{opacity:1}}
 #load[hidden],#full[hidden]{display:none}
 #full{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2;background:#24180dbb;color:#fff2db;border:0;border-radius:8px;padding:8px 12px;opacity:.8}
 </style></head><body>
 <iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<div id="load">加载中……</div><button id="full" hidden>全屏</button>
+<div id="load" role="status"><div class="startup-title"><img src="./images/title-main.webp" alt="物语长征"><img src="./images/title-sub.webp" alt="不灭的信仰"></div><div class="startup-copy">加载中……</div></div><button id="full" hidden>全屏</button>
 <script>
 const stage=document.getElementById('stage'), loader=document.getElementById('load'), full=document.getElementById('full');
 let frame=0, last='';
@@ -26,7 +31,7 @@ function fit(){
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',()=>{fit();stage.classList.add('ready');loader.hidden=true;});
 fit();
-stage.src='./experience.html?v=video21';
+stage.src='./experience.html?v=layout22';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
