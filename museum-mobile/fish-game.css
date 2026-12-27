@@ -1,0 +1,101 @@
+.fish-game[hidden], .fish-game [hidden] { display:none !important; }
+.fish-game {
+    position:fixed; inset:0; z-index:22; overflow:hidden; isolation:isolate; user-select:none;
+    color:#fff1d2; font-family:"HuiwenMincho","STSong","SimSun",serif;
+    background:#777361;
+}
+.fish-scene {
+    position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(180deg,rgba(36,32,25,.34),transparent 35%,transparent 65%,rgba(32,28,20,.53)),url("./images/fish-grassland.webp") center / cover;
+    transition:opacity .6s;
+}
+.fish-game[data-state="pond"] .fish-scene,.fish-game[data-state="caught"] .fish-scene {
+    background-image:linear-gradient(180deg,rgba(36,32,25,.34),transparent 35%,transparent 65%,rgba(32,28,20,.4)),url("./images/fish-pond.webp");
+}
+.fish-back {
+    position:absolute; z-index:4; top:20px; left:20px; padding:9px 16px; color:#fff0cd;
+    background:#3b3023c9; border:1px solid #d4b988; border-radius:8px; font:inherit; cursor:pointer;
+}
+.fish-prompt,.fish-feedback {
+    position:absolute; left:5%; width:90%; margin:0; text-align:center; text-shadow:0 2px 5px #30291b;
+    pointer-events:none;
+}
+.fish-prompt { top:10%; font-size:clamp(20px,3vw,38px); }
+.fish-feedback { bottom:7%; font-size:clamp(15px,2vw,23px); }
+.fish-bend,.fish-pond,.fish-share { position:absolute; inset:20% 8% 15%; }
+.fish-guide {
+    position:absolute; width:min(80%,700px); height:auto; max-height:100%; aspect-ratio:600/350;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    touch-action:none; overflow:visible; cursor:crosshair;
+}
+.fish-guide-path { fill:none; stroke:#f5dc9a; stroke-width:3; stroke-dasharray:8 8; opacity:.85; }
+.fish-guide-cursor { fill:#ffe7a3aa; stroke:#fff0b9; stroke-width:2; filter:drop-shadow(0 0 6px #e7ab4c); }
+.fish-needle-photo {
+    position:absolute; width:min(53%,470px); height:auto; left:48%; top:50%;
+    transform:translate(-50%,-50%); pointer-events:none;
+}
+.fish-key-range { position:absolute; bottom:0; left:25%; width:50%; opacity:0; }
+.fish-key-range:focus-visible { opacity:1; }
+.fish-pond button,.fish-share button {
+    position:absolute; border:0; padding:0; background:transparent; color:#fff0cb; font:inherit; cursor:grab; touch-action:none;
+}
+.fish-pond button img,.fish-share button svg { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.fish-target { left:57%; top:42%; width:23%; height:19%; opacity:.67; animation:fish-swim 4s ease-in-out infinite alternate; }
+@keyframes fish-swim { from { transform:translateX(-12%) } to { transform:translateX(12%) } }
+.fish-hook-tool { left:15%; top:2%; width:11%; height:32%; }
+.fish-pond .fish-decoy { color:#5a6652; text-shadow:0 2px 3px #343b30; opacity:.7; font-size:clamp(30px,5vw,68px); }
+.fish-weed { left:30%; top:47%; }
+.fish-stone { left:45%; top:68%; color:#777469 !important; }
+.fish-pond .is-dragging,.fish-share .is-dragging { z-index:5; cursor:grabbing; }
+.fish-pond.is-caught .fish-target { animation:fish-lift 1.5s ease both; opacity:1; }
+@keyframes fish-lift { to { transform:translate(-30%,-140%) scale(1.2); } }
+.fish-recipient { left:22%; bottom:8%; width:21%; height:48%; }
+.fish-recipient svg { fill:#433b2b; }
+.fish-share button span { display:block; text-shadow:0 1px 4px #30291b; }
+.fish-bowl { right:20%; top:39%; width:16%; height:22%; }
+.fish-share.is-served .fish-recipient { filter:drop-shadow(0 0 12px #f6cb78); }
+.fish-share.is-served .fish-bowl { opacity:0; transition:opacity .5s; }
+.fish-elder {
+    position:absolute; right:9%; bottom:10%; height:60%; width:18%;
+    background:url("./images/bugle-soldier.webp") center bottom / contain no-repeat;
+    color:transparent; opacity:.65; animation:fish-fade 1.3s ease both;
+}
+.fish-finish {
+    position:absolute; inset:19% 10% 10%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; animation:fish-fade 1.2s ease both;
+}
+.fish-finish img { width:35%; height:65%; object-fit:contain; filter:drop-shadow(0 0 15px #efc874); }
+.fish-finish p { font-size:clamp(18px,2.7vw,34px); margin:0; text-shadow:0 2px 5px #30291b; }
+.fish-stamp { border:3px double #e8bb75; color:#ffe3a7; padding:5px 15px; transform:rotate(-4deg); }
+@keyframes fish-fade { from { opacity:0; } to { opacity:1; } }
+@media (max-width:650px) {
+    .fish-bend,.fish-pond,.fish-share { inset:23% 3% 18%; }
+    .fish-guide { width:100%; }
+    .fish-needle-photo { width:65%; }
+    .fish-hook-tool { width:17%; }
+    .fish-recipient { width:30%; left:14%; }
+    .fish-bowl { width:24%; }
+}
+@media (prefers-reduced-motion:reduce) {
+    .fish-target,.fish-finish,.fish-elder,.fish-pond.is-caught .fish-target { animation:none; }
+}
+.fish-pond.is-caught .fish-hook-tool {
+    left:63%; top:26%; animation:fish-lift 1.5s ease both; pointer-events:none;
+}
+
+.fish-share button img {
+    display:block; width:100%; height:calc(100% - 1.5em); object-fit:contain;
+    pointer-events:none;
+}
+.fish-recipient { left:15%; bottom:7%; width:31%; height:58%; }
+.fish-bowl { right:19%; top:39%; width:22%; height:28%; }
+.fish-elder {
+    right:5%; bottom:8%; width:27%; height:52%;
+    background:none; opacity:1; color:inherit;
+}
+.fish-elder img { width:100%; height:100%; object-fit:contain; }
+@media (max-width:650px) {
+    .fish-recipient { left:5%; width:43%; height:49%; }
+    .fish-bowl { right:5%; width:32%; height:22%; }
+    .fish-elder { right:0; width:36%; height:40%; }
+}

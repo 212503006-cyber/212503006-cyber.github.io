@@ -1,0 +1,107 @@
+.lantern-game[hidden], .lantern-game [hidden] { display: none !important; }
+.lantern-game {
+    position: fixed; inset: 0; z-index: 20; overflow: hidden; isolation: isolate;
+    background: #0a1626; color: #ffe9bd; touch-action: none; user-select: none;
+    font-family: "HuiwenMincho", "Songti SC", "STSong", "SimSun", serif;
+    --strength: 0; --travel: 0;
+}
+.lantern-landscape {
+    position: absolute; inset: -3%; z-index: -2;
+    background: url("./images/lantern-night.jpg") center / cover no-repeat;
+    transform: translate(var(--walk-x, 0px), var(--walk-y, 0px)) scale(calc(1.02 + var(--travel) * .22));
+}
+.lantern-warmth {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 57%, rgba(255,173,66,.65), rgba(255,160,49,.22) 23%, transparent 62%);
+    opacity: calc(var(--strength) * .85); transition: opacity .25s ease;
+}
+.lantern-game[data-state="won"] .lantern-warmth {
+    background: radial-gradient(ellipse at 50% 57%, #ffca78, rgba(255,174,73,.65) 35%, rgba(255,170,70,.25) 75%);
+    opacity: 1;
+}
+.lantern-back, .lantern-message button {
+    border: 1px solid rgba(255,218,153,.6); border-radius: 9px;
+    background: rgba(17,26,37,.8); color: #ffe8b9; font: inherit;
+    padding: 9px 17px; cursor: pointer;
+}
+.lantern-back { position: absolute; top: 20px; left: 20px; z-index: 4; }
+.lantern-heading {
+    position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
+    width: min(76%, 650px); text-align: center; pointer-events: none;
+    text-shadow: 0 2px 8px #07111e;
+}
+.lantern-heading h1 { margin: 0; font-size: clamp(25px, 4vw, 54px); font-weight: 400; letter-spacing: .16em; }
+.lantern-instruction, .lantern-meter { margin: 8px 0 0; font-size: clamp(15px, 1.7vw, 23px); }
+.lantern-lamp {
+    position: absolute; top: 49%; left: 50%; transform: translate(-50%, -50%);
+    height: min(47vh, 470px); aspect-ratio: 1; padding: 0; border: 0;
+    background: transparent; cursor: pointer; overflow: visible;
+}
+.lantern-game[data-state="playing"] .lantern-lamp {
+    transform-origin: 50% 15%;
+    transform: translate(-50%, -50%) rotate(calc(var(--sway, 0deg) * -1));
+}
+.lantern-game[data-state="playing"] .lantern-warmth {
+    opacity: calc(var(--strength) * (0.85 - var(--wind, 0) * .32));
+}
+.lantern-lamp:disabled { opacity: 1; cursor: default; }
+.lantern-game[data-state="playing"] .lantern-lamp { pointer-events: none; }
+.lantern-lamp img { display: block; width: 100%; height: 100%; pointer-events: none; filter: brightness(.8) drop-shadow(0 10px 10px #07111b); }
+.lantern-lamp .lantern-lit-photo {
+    position: absolute; inset: 0; opacity: 0;
+    filter: drop-shadow(0 0 15px rgba(255,166,54,.4));
+    transition: opacity .65s ease;
+}
+.lantern-game[data-state="playing"] .lantern-lit-photo,
+.lantern-game[data-state="won"] .lantern-lit-photo { opacity: 1; }
+.lantern-game[data-state="playing"] .lantern-lamp img:first-child,
+.lantern-game[data-state="won"] .lantern-lamp img:first-child { opacity: 0; }
+.lantern-flame {
+    position: absolute; left: 49%; top: 57%; width: 9%; height: 13%;
+    transform: translate(-50%, -50%) scale(.1); opacity: 0;
+    border-radius: 55% 55% 45% 45%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 76%, #fffde0 4%, #ffe290 35%, #ff9c35 67%, transparent 74%);
+    filter: drop-shadow(0 0 9px #ffae44);
+    transition: opacity .8s, transform .2s;
+}
+.lantern-game[data-state="playing"] .lantern-flame,
+.lantern-game[data-state="won"] .lantern-flame {
+    opacity: 1; transform: translate(-50%, -50%) scale(calc(.45 + var(--strength) * .55));
+    animation: lanternFlicker .65s ease-in-out infinite alternate;
+}
+@keyframes lanternFlicker {
+    0% { opacity: calc(.45 - var(--wind, 0) * .25); transform: translate(-50%, -50%) scale(.8, .9) skewX(calc(-4deg - var(--flame-lean, 0deg))); filter: drop-shadow(0 0 5px #ffac39); }
+    35% { opacity: calc(.85 - var(--wind, 0) * .3); transform: translate(-50%, -50%) scale(1.08, 1.15) skewX(calc(5deg - var(--flame-lean, 0deg))); filter: drop-shadow(0 0 12px #ffbd57); }
+    70% { opacity: calc(.55 - var(--wind, 0) * .25); transform: translate(-50%, -50%) scale(.94, .9) skewX(calc(-3deg - var(--flame-lean, 0deg))); }
+    100% { opacity: calc(.75 - var(--wind, 0) * .25); transform: translate(-50%, -50%) scale(1.02, 1.08) skewX(calc(2deg - var(--flame-lean, 0deg))); filter: drop-shadow(0 0 9px #ffbd57); }
+}
+.lantern-wind { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lantern-status {
+    position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%);
+    width: min(520px, 72%); text-align: center; pointer-events: none;
+    text-shadow: 0 2px 8px #07111e;
+}
+.lantern-progress { height: 9px; border-radius: 20px; background: rgba(255,220,155,.16); border: 1px solid rgba(255,220,155,.5); overflow: hidden; }
+.lantern-progress i { display: block; width: 0; height: 100%; background: linear-gradient(90deg,#ba7135,#ffe2a3); box-shadow: 0 0 12px #ffc76e; }
+.lantern-message, .lantern-ending {
+    position: absolute; left: 50%; top: 72%; transform: translate(-50%, -50%);
+    width: min(580px, 84%); text-align: center; padding: 18px 24px;
+    border-radius: 12px; background: rgba(12,24,37,.88); color: #ffebc6;
+    box-sizing: border-box; font-size: clamp(17px, 2vw, 25px);
+}
+.lantern-message p { margin: 0 0 12px; }
+.lantern-ending { top: 75%; background: rgba(41,28,18,.72); animation: lanternAppear 1.2s ease both; }
+@keyframes lanternAppear { from { opacity: 0; } to { opacity: 1; } }
+.lantern-game[data-state="failed"] .lantern-lamp { filter: brightness(.45); }
+.lantern-game[data-state="won"] .lantern-warmth { transition: opacity 2s ease; }
+@media (max-width: 600px) {
+    .lantern-back { top: 8px; left: 8px; padding: 6px 9px; font-size: 13px; }
+    .lantern-heading { top: 12%; }
+    .lantern-lamp { height: min(43vh, 360px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lantern-landscape { transform: none; }
+    .lantern-game[data-state="playing"] .lantern-lamp { transform: translate(-50%, -50%); }
+    .lantern-flame, .lantern-ending { animation: none !important; }
+    .lantern-landscape, .lantern-warmth { transition: none; }
+}
