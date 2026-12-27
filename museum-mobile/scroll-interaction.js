@@ -206,11 +206,15 @@
     parking.inert = true;
     document.body.appendChild(parking);
     let videoPresentationCleanup = () => {};
-    function prepareVideo(url) {
+    function prepareVideo(url, preload = 'auto') {
         if (!url) return null;
-        if (videoPool.has(url)) return videoPool.get(url);
+        if (videoPool.has(url)) {
+            const existing = videoPool.get(url);
+            if (preload === 'auto') existing.preload = 'auto';
+            return existing;
+        }
         const item = document.createElement('video');
-        item.preload = 'auto';
+        item.preload = preload;
         item.playsInline = true;
         item.controls = true;
         item.addEventListener('ended', () => { if (item === video) finishVideo(); });
@@ -222,7 +226,7 @@
             videoStage.querySelector('.detail-video-actions').hidden = false;
         });
         parking.appendChild(item);
-        item.src = url;
+        item.src = url + '?v=compressed27';
         videoPool.set(url, item);
         return item;
     }
@@ -312,7 +316,7 @@
         const clips = Object.values(experienceMedia).map(item => item.video);
         function warmNext() {
             if (!page.classList.contains('show') || !clips.length) return;
-            prepareVideo(clips.shift());
+            prepareVideo(clips.shift(), 'metadata');
             setTimeout(warmNext, 1400);
         }
         setTimeout(warmNext, 350);
