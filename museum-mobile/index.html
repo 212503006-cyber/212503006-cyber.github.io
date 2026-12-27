@@ -3,6 +3,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
+#presentation{position:fixed;inset:0;overflow:hidden;contain:strict;background:#000}
 #load{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#d89b52 url('./images/loading-bg.webp') center/cover no-repeat;color:#56371f;font:18px "HuiwenMincho","Songti SC","STSong","SimSun",serif}
 #load .startup-artifacts{width:min(78vw,390px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center}
 #load .startup-artifact{position:relative;height:36px;display:grid;place-items:center;isolation:isolate}
@@ -16,8 +17,8 @@
 #load[hidden],#full[hidden]{display:none}
 #full{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2;background:#24180dbb;color:#fff2db;border:0;border-radius:8px;padding:8px 12px;opacity:.8}
 </style></head><body>
-<iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div><button id="full" hidden>全屏</button>
+<div id="presentation"><iframe id="stage" title="物语长征互动体验" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<div id="load" role="status"><div class="startup-artifacts" aria-hidden="true"></div><div class="startup-copy">加载中……</div></div></div><button id="full" hidden>全屏</button>
 <script>
 const stage=document.getElementById('stage'), loader=document.getElementById('load'), full=document.getElementById('full');
 const artifacts=loader.querySelector('.startup-artifacts');
@@ -26,7 +27,8 @@ const startupAt=performance.now();
 let frame=0, last='';
 function fit(){
  frame=0;
- const w=document.documentElement.clientWidth,h=window.innerHeight;
+ const presentation=document.getElementById('presentation');
+ const w=presentation.clientWidth,h=presentation.clientHeight;
  if(!w||!h)return;
  const key=w+':'+h;
  if(key===last)return;
@@ -40,7 +42,7 @@ function fit(){
 function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',()=>{setTimeout(()=>{fit();stage.classList.add('ready');loader.hidden=true},Math.max(0,1800-(performance.now()-startupAt)));});
 fit();
-stage.src='./experience.html?v=portrait25';
+stage.src='./experience.html?v=portrait26';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=async()=>{try{await document.documentElement.requestFullscreen?.()}catch{};schedule()};
 addEventListener('resize',schedule,{passive:true});
