@@ -700,7 +700,7 @@
                     </div>
                 </div>
                 <div class="panorama-intro" id="panoramaIntro" hidden>
-                    <video id="panoramaIntroVideo" playsinline muted preload="none"></video>
+                    <video id="panoramaIntroVideo" playsinline webkit-playsinline muted preload="auto"></video>
                     <canvas id="panoramaIntroCanvas" hidden></canvas>
                     <progress id="panoramaIntroProgress" hidden max="1" value="0" aria-label="视频播放进度"></progress>
                     <button id="panoramaIntroPlay" type="button" hidden>播放视频</button>
@@ -1134,7 +1134,10 @@
             function playNative() {
                 canvas.hidden=true; video.hidden=false; retry.hidden=true; video.muted=true;
                 video.play().catch(playFrames);
-                watchdog=setTimeout(() => { if (video.currentTime < .1) playFrames(); },2500);
+                watchdog=setTimeout(() => {
+                    if (video.currentTime < .1 && video.paused) playFrames();
+                    else if (video.currentTime < .1 && video.readyState < 2) playFrames();
+                },8000);
             }
             scene.hidden=false; loadingScreen.classList.remove('show');
             video.addEventListener('ended',revealPanorama,{once:true});
@@ -1143,12 +1146,8 @@
             });
             video.addEventListener('error',playFrames);
             retry.onclick=() => { if (framesTried) { retry.hidden=true; framesTried=false; playFrames(); } else playNative(); };
-            if (location.protocol === 'file:') {
-                playFrames();
-            } else {
-                video.src='./media/panorama-intro.mp4';
-                playNative();
-            }
+            if (location.protocol === 'file:') playFrames();
+            else playNative();
         }
 
         let loadingPageStarted = false;
@@ -1162,6 +1161,11 @@
         const panoramaPage = document.getElementById('panoramaPage');
             const loadingStartedAt = performance.now();
             loadingScreen.classList.add('show');
+            const introVideo = document.getElementById('panoramaIntroVideo');
+            if (!introVideo.getAttribute('src')) {
+                introVideo.src = './media/panorama-intro.mp4';
+                introVideo.load();
+            }
             window.journeyMusic?.resumeLoading();
             document.querySelectorAll('.loading-artifact').forEach((artifact, i) => {
                 setTimeout(() => artifact.classList.add('is-lit'), 240 + i * 520);
