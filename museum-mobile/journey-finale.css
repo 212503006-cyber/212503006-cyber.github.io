@@ -47,7 +47,7 @@
 
 @font-face {
  font-family:FinaleMincho;
- src:url('./HuiwenMincho.ttf') format('truetype');
+ src:url('./HuiwenMincho.woff2') format('woff2');
  font-display:swap;
 }
 .finale-column { font-family:FinaleMincho,'STSong','SimSun',serif; font-weight:400; }

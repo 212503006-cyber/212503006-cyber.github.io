@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>物语长征——不灭的信仰</title>
     <link rel="preload" as="image" href="images/background.webp" fetchpriority="high">
+    <link rel="preload" as="font" type="font/woff2" href="./HuiwenMincho.woff2" crossorigin>
     <style>
         @font-face {
             font-family: "HuiwenMincho";
@@ -578,7 +579,7 @@
 <link rel="stylesheet" href="./bugle-game.css?v=original16">
 <link rel="stylesheet" href="./fish-game.css?v=original16">
 <link rel="stylesheet" href="./scroll-interaction.css?v=original16">
-<link rel="stylesheet" href="./journey-finale.css?v=original16">
+<link rel="stylesheet" href="./journey-finale.css?v=font19">
 <style>
  .panorama-intro { position:absolute; inset:0; z-index:40; background:#000; opacity:1; transition:opacity 1.25s ease; }
  .panorama-intro[hidden] { display:none; }
@@ -1141,6 +1142,15 @@
             }
             scene.hidden=false; loadingScreen.classList.remove('show');
             video.addEventListener('ended',revealPanorama,{once:true});
+            video.addEventListener('pause',() => {
+                if (transitioning || framesTried || scene.hidden || video.ended) return;
+                if (Number.isFinite(video.duration) && video.currentTime >= video.duration - .15) return;
+                setTimeout(() => {
+                    if (!transitioning && !framesTried && !scene.hidden && video.paused) {
+                        video.play().catch(playFrames);
+                    }
+                },150);
+            });
             video.addEventListener('timeupdate',() => {
                 if (Number.isFinite(video.duration) && video.duration > 0) progress.value=video.currentTime/video.duration;
             });
@@ -1163,7 +1173,7 @@
             loadingScreen.classList.add('show');
             const introVideo = document.getElementById('panoramaIntroVideo');
             if (!introVideo.getAttribute('src')) {
-                introVideo.src = './media/panorama-intro.mp4?v=mobile18';
+                introVideo.src = './media/panorama-intro.mp4?v=mobile19';
                 introVideo.load();
             }
             window.journeyMusic?.resumeLoading();
