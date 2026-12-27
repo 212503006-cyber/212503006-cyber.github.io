@@ -48,7 +48,7 @@ window.addEventListener('message',event=>{
 });
 retryLoad.onclick=()=>{
  loader.querySelector('.startup-copy').textContent='加载中……';
- armStartupRetry();stage.src='./experience.html?v=compact31&retry='+Date.now();
+ armStartupRetry();stage.src='./experience.html?v=compact32&retry='+Date.now();
 };
 let frame=0, last='';
 let fullscreenAttempted=false,noticeTimer=0;
@@ -98,7 +98,7 @@ function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
 stage.addEventListener('load',revealStage);
 fit();
 armStartupRetry();
-stage.src='./experience.html?v=compact31';
+stage.src='./experience.html?v=compact32';
 full.hidden=!matchMedia('(pointer:coarse)').matches;
 full.onclick=()=>{fullscreenAttempted=true;requestPageFullscreen(true);schedule()};
 addEventListener('resize',schedule,{passive:true});

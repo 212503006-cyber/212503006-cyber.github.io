@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>物语长征——不灭的信仰</title>
     <link rel="preload" as="image" href="images/background.webp?v=compact30" fetchpriority="high">
-    <link rel="preload" as="font" type="font/woff2" href="./HuiwenMincho.woff2" crossorigin>
+
     <style>
         @font-face {
             font-family: "HuiwenMincho";
@@ -575,11 +575,11 @@
         }
 
     </style>
-<link rel="stylesheet" href="./lantern-game.css?v=original16">
-<link rel="stylesheet" href="./bugle-game.css?v=original16">
-<link rel="stylesheet" href="./fish-game.css?v=original16">
-<link rel="stylesheet" href="./scroll-interaction.css?v=layout22">
-<link rel="stylesheet" href="./journey-finale.css?v=font19">
+
+
+
+
+
 <style>
  .panorama-intro { position:absolute; inset:0; z-index:40; background:#000; opacity:1; transition:opacity 1.25s ease; }
  .panorama-intro[hidden] { display:none; }
@@ -604,7 +604,7 @@
 </head>
 <body>
     <audio id="journeyOpeningMusic" src="./media/opening-theme-2.mp3" loop playsinline preload="none" hidden></audio>
-    <script src="./journey-music-clean.js?v=original16"></script>
+    <script src="./journey-music-clean.js?v=compact32"></script>
     <div class="page-container">
         <!-- 第一页：标题页 -->
         <div id="page1">
@@ -751,6 +751,7 @@
         }
 
         function goToPage2() {
+            window.loadExperienceExtras?.().catch(() => {});
             window.journeyMusic?.fadeOpening();
             document.getElementById('page1').classList.add('hidden');
             document.getElementById('page2').classList.add('active');
@@ -1161,7 +1162,7 @@
 
         let loadingPageStarted = false;
 
-        function enterLoadingPage() {
+        async function enterLoadingPage() {
             if (loadingPageStarted) return;
             loadingPageStarted = true;
             document.getElementById('showcasePulse').classList.remove('ready');
@@ -1170,6 +1171,13 @@
         const panoramaPage = document.getElementById('panoramaPage');
             const loadingStartedAt = performance.now();
             loadingScreen.classList.add('show');
+            try { await window.loadExperienceExtras(); }
+            catch {
+                loadingPageStarted = false;
+                loadingScreen.classList.remove('show');
+                alert('部分互动资源加载失败，请检查网络后重试。');
+                return;
+            }
             document.querySelectorAll('#panoramaTrack img[data-src], #loadingScreen img[data-src]').forEach(loadDeferredImage);
             const introVideo = document.getElementById('panoramaIntroVideo');
             if (!introVideo.getAttribute('src')) {
@@ -1269,13 +1277,42 @@
         });
 
     </script>
-<script src="./lantern-game.js?v=original16"></script>
-<script src="./bugle-game.js?v=original16"></script>
-<script src="./fish-game.js?v=original16"></script>
 
-<script src="./scroll-interaction.js?v=compact31"></script>
-<script src="./journey-finale.js?v=compact30"></script>
 
-<script>if (window.parent !== window) window.parent.postMessage({type:"museum-ready"}, location.origin);</script>
+
+
+
+
+
+<script>
+(() => {
+  const styles = ['./lantern-game.css?v=original16', './bugle-game.css?v=original16', './fish-game.css?v=original16', './scroll-interaction.css?v=layout22', './journey-finale.css?v=font19'], scripts = ['./lantern-game.js?v=original16', './bugle-game.js?v=original16', './fish-game.js?v=original16', './scroll-interaction.js?v=compact31', './journey-finale.js?v=compact30'];
+  const loaded = new Set();
+  function resource(url, isStyle) {
+    if (loaded.has(url)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const el = document.createElement(isStyle ? 'link' : 'script');
+      if (isStyle) { el.rel = 'stylesheet'; el.href = url; }
+      else { el.src = url; el.async = false; }
+      el.onload = () => { loaded.add(url); resolve(); };
+      el.onerror = () => { el.remove(); reject(new Error(url)); };
+      document.head.appendChild(el);
+    });
+  }
+  let pending;
+  window.loadExperienceExtras = () => {
+    if (!pending) {
+      const css = Promise.all(styles.map(url => resource(url, true)));
+      const js = scripts.reduce((p, url) => p.then(() => resource(url, false)), Promise.resolve());
+      pending = Promise.all([css, js]).catch(error => { pending = null; throw error; });
+    }
+    return pending;
+  };
+  if (window.parent !== window) window.parent.postMessage({type:"museum-ready"}, location.origin);
+  const warm = () => setTimeout(() => window.loadExperienceExtras().catch(() => {}), 1800);
+  if (document.readyState === 'complete') warm();
+  else window.addEventListener('load', warm, {once:true});
+})();
+</script>
 </body>
 </html>

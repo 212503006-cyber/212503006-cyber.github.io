@@ -130,7 +130,11 @@
   music.addEventListener('canplay', () => {
     if (phase === 'journey') attempt(music);
   });
-  resumeAll();
+  const startOpeningMusic = () => {
+    requestAnimationFrame(() => setTimeout(resumeAll, 500));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOpeningMusic, {once:true});
+  else startOpeningMusic();
   for (const event of ['pointerdown','pointerup','click','touchend','keydown'])
     document.addEventListener(event, resumeAll, true);
   document.addEventListener('visibilitychange', () => {
